@@ -16,5 +16,6 @@
     "preview": "vite preview",
     "test": "node --test"
   },
-  "private": true
+  "private": true,
+  "version": "0.1.0"
 }
