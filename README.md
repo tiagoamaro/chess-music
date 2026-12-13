@@ -1,0 +1,55 @@
+# Chessonic
+
+Listen to a chess game as a sequence of musical gestures. The player runs in your browser, parses PGN with chess.js, and synthesizes audio locally.
+
+## Run
+
+Use Node.js 22.12+ and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Play one of the three examples in **Library**, or use **Import PGN** to paste moves or choose a file. Try this short score.
+
+```pgn
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6
+```
+
+Imports stay in memory until you reload or close the page. For collections, start each game with PGN headers. The player follows the main line, skips comments and alternate variations, and supports standard chess positions supplied via FEN.
+
+## Learn the 64 sounds
+
+Every square has a two-note signature. The lower note identifies the file. The higher note joins 55 milliseconds later and identifies the rank.
+
+| File | a | b | c | d | e | f | g | h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Low note | C3 | D3 | E3 | G3 | A3 | C4 | D4 | E4 |
+| **Rank** | **1** | **2** | **3** | **4** | **5** | **6** | **7** | **8** |
+| High note | G4 | A4 | C5 | D5 | E5 | G5 | A5 | C6 |
+
+Each move plays the source briefly and then lets the destination ring. Try **e2 → e4**. The low A3 stays the same while the upper note changes from A4 to D5. Compare that with **e2 → f2**, where only the bass changes.
+
+Castling plays the king's move. Captures, checks and piece types use the same square sounds. Promotions add a final chime for knight (C5), bishop (E5), rook (G5) or queen (C6).
+
+Select any square on the main board to pause and hear it. In **Sound map**, click or type coordinates to compare squares. Press **P** for a mystery square, **R** to hear it again, then type your guess or press **P** to reveal it.
+
+## Listen without watching
+
+| Key | Action |
+| --- | --- |
+| Space | Play or pause |
+| ← / → | Step one move, sounding it even when paused |
+| R | Pause and replay the selected move |
+| Home | Return to the first move |
+| L | Toggle game repeat |
+| M | Mute or unmute |
+| S / Escape | Open or close the sound map |
+| F | Flip the board |
+
+Choose a slower speed for practice. Pitch stays fixed at every speed. Click the download icon to save the full game as a mono WAV with the selected instrument and speed.
+
+## Development
+
+Run `npm test` for the PGN and audio tests. Run `npm run build` to create the static site in `dist/`, then `npm run preview` to serve it locally.
