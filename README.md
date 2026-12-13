@@ -2,7 +2,9 @@
 
 Listen to a chess game as a sequence of musical gestures. The player runs in your browser, parses PGN with chess.js, and synthesizes audio locally.
 
-## Run
+**[Open Chessonic on GitHub Pages](https://tiagoamaro.github.io/chess-music/)**
+
+## Run locally
 
 Use Node.js 22.12+ and npm.
 
@@ -62,7 +64,7 @@ Select any square on the main board to pause and hear it. In **Sound map**, clic
 
 Choose a slower speed for practice. Pitch stays fixed at every speed. Click the download icon to save the full game as a mono WAV with the selected instrument and speed.
 
-## Production preview and GitHub Pages
+## Local production preview
 
 Run these commands after installing dependencies.
 
@@ -72,8 +74,4 @@ npm run build
 npm run preview
 ```
 
-Open [the compiled app](http://localhost:4173/chess-music/) or use the port printed by Vite. The production site uses the repository path `/chess-music/`. The development server still runs at `/`.
-
-For the first deployment, push the generated `docs/` directory with the source and select **Settings → Pages → Deploy from a branch → main → /docs**. GitHub Pages serves the committed files directly. The build replaces the contents of `docs/`, so edit the source files and rebuild before pushing updates.
-
-For subsequent releases, run `npm version patch --no-git-tag-version` before building. Commit the updated package files and `docs/` together, then tag that commit with the matching version. Check `/chess-music/version.json` on the site to verify which version is live.
+Open [the compiled app](http://localhost:4173/chess-music/) or use the port printed by Vite.
