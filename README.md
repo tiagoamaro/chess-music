@@ -11,7 +11,19 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Play one of the three examples in **Library**, or use **Import PGN** to paste moves or choose a file. Try this short score.
+Open the local URL printed by Vite. The board starts in the standard position with an empty score.
+
+## Create a game
+
+Play both sides, starting with White. Drag a piece to a legal destination or tap its starting square and then its destination. You can also type one move at a time below **Moves** and press Enter. Both standard notation (`Nf3`, `O-O`, `exd5`) and coordinates (`g1f3`, `e7e8q`) work.
+
+Each move plays its sound immediately. **Undo** takes back the last move. **Play** starts the whole game after an edit. If you pause at an earlier position, choose **Return to latest move** to keep adding moves.
+
+Use **Export PGN** to copy the score or download a PGN file. **New game** starts a fresh board and keeps your previous games in **Library** for this session. Export anything you want to keep before reloading or closing the page.
+
+## Listen to an existing game
+
+Choose **Load example** for The Immortal Game, browse **Library**, or use **Import PGN** to paste moves or choose a file. Try this short score.
 
 ```pgn
 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6

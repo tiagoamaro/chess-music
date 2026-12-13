@@ -5,19 +5,22 @@ import { Chess, SQUARES } from 'chess.js'
 import {
   createElement, Grid2X2, Keyboard, Upload, ArrowDownUp, AudioLines, Library, ChevronDown,
   Repeat2, SkipBack, Play, Pause, SkipForward, Volume2, VolumeX, Piano, Download, RotateCcw,
-  X, FileUp, ArrowRight, Check,
+  X, FileUp, ArrowRight, Check, Headphones, Plus, Undo2,
 } from 'lucide'
-import { examples, parseCollection, parseGame } from './games.js'
+import { examples, newDraft, parseCollection, parseGame, recordMove, undoMove } from './games.js'
+import { boardInput } from './board-input.js'
 import { render, wav, notes, sampleRate } from './audio.js'
 import { pieceSvg } from './pieces.js'
 
 const $ = id => document.getElementById(id)
 const icon = node => createElement(node, { 'aria-hidden': 'true', width: 20, height: 20 })
 const icons = { Grid2X2, Keyboard, Upload, ArrowDownUp, AudioLines, Library, ChevronDown,
-  Repeat2, SkipBack, Play, SkipForward, Volume2, Piano, Download, RotateCcw, X, FileUp }
+  Repeat2, SkipBack, Play, SkipForward, Volume2, Piano, Download, RotateCcw, X, FileUp, Headphones, Plus, Undo2 }
 for (const el of document.querySelectorAll('[data-icon]')) el.replaceWith(icon(icons[el.dataset.icon]))
 
-const library = examples.map(parseGame)
+const demos = examples.map(parseGame)
+const library = [...demos]
+const enableBoard = boardInput($('board'), { hear: hearSquare, move: addMove, promote: choosePromotion })
 const track = $('track')
 const sample = $('sample')
 const canvas = document.querySelector('canvas')
@@ -27,6 +30,8 @@ let flipped = false
 let lastVolume = 75
 let challenge = null
 let typedFile = ''
+let draftNumber = 0
+let playFromStart = false
 
 function button(label, action) {
   const el = document.createElement('button')
@@ -61,6 +66,10 @@ function preview(move) {
 }
 
 function showMove() {
+  if (!game.moves.length) {
+    $('chord').replaceChildren(icon(AudioLines), 'Tap to hear a square')
+    return
+  }
   const { from, to } = game.moves[current]
   $('chord').replaceChildren(icon(AudioLines), from, icon(ArrowRight), to)
 }
@@ -74,19 +83,19 @@ function hearSquare(square) {
 
 function board() {
   const move = game.moves[current]
-  const position = new Chess(move.after)
+  const position = new Chess(move?.after)
   const names = { k: 'king', q: 'queen', b: 'bishop', r: 'rook', n: 'knight', p: 'pawn' }
   const buttons = $('board').children
   const squares = flipped ? SQUARES.toReversed() : SQUARES
   squares.forEach((square, i) => {
-    const tile = buttons[i] || button('', () => hearSquare(tile.dataset.square))
+    const tile = buttons[i] || document.createElement('button')
     const piece = position.get(square)
     const label = piece ? `, ${piece.color === 'w' ? 'white' : 'black'} ${names[piece.type]}` : ''
     tile.dataset.square = square
     tile.className = (i + Math.floor(i / 8)) % 2 ? 'dark' : 'light'
-    if (square === move.from) tile.classList.add('from')
-    if (square === move.to) tile.classList.add('to')
-    tile.setAttribute('aria-label', `Hear ${square}${label}`)
+    if (square === move?.from) tile.classList.add('from')
+    if (square === move?.to) tile.classList.add('to')
+    tile.setAttribute('aria-label', square + label)
     tile.title = square + ' · ' + notes(square).join(' + ')
     tile.dataset.rank = i % 8 === 0 ? square[1] : ''
     tile.dataset.file = i >= 56 ? square[0] : ''
@@ -99,6 +108,34 @@ function board() {
   })
   clearTimeout(previewTimer)
   showMove()
+  editorState()
+}
+
+function atLatestMove() {
+  return Boolean(game.chess) && track.paused && current === game.moves.length - 1
+}
+
+function editorState() {
+  const draft = Boolean(game.chess)
+  const latest = atLatestMove()
+  const empty = !game.moves.length
+  enableBoard(latest && !game.finished ? game.chess : null)
+  $('mode').textContent = latest ? 'Composer' : track.paused ? 'Game player' : 'Now playing'
+  const details = latest ? game.status : draft ? 'Reviewing your game' : game.details.join('   ·   ')
+  if ($('details').textContent !== details) $('details').textContent = details
+  $('entry').hidden = !latest || game.finished
+  $('resume').hidden = !draft || latest
+  $('undo').hidden = $('exportOpen').hidden = !draft
+  $('undo').disabled = !latest || empty
+  $('exportOpen').disabled = empty
+  $('replay').disabled = empty
+  $('newGame').hidden = empty
+  $('exampleRow').hidden = $('emptyHint').hidden = !empty
+  $('moves').hidden = empty
+  document.querySelector('.transport').hidden = empty
+  document.querySelector('.time').hidden = empty
+  $('seek').disabled = empty
+  $('download').hidden = empty
 }
 
 function players() {
@@ -158,6 +195,14 @@ function measureWave() {
   canvas.width = canvas.clientWidth * dpr
   canvas.height = canvas.clientHeight * dpr
   const count = Math.floor(canvas.clientWidth / 5)
+  if (!signal.length) {
+    bars = Array.from({ length: count }, (_, i) => {
+      const x = i / count - .5
+      return .045 + Math.exp(-48 * x * x) * (.16 + .7 * Math.cos(56 * x) ** 2)
+    })
+    drawWave()
+    return
+  }
   bars = Array.from({ length: count }, (_, i) => {
     // Use a short window at each bar so long games keep their transients.
     const center = Math.floor(signal.length * (i + .5) / count)
@@ -177,7 +222,7 @@ function drawWave() {
   const ctx = canvas.getContext('2d')
   const { width, height } = canvas
   const step = width / bars.length
-  const progress = track.currentTime / duration
+  const progress = duration ? track.currentTime / duration : 0
   ctx.clearRect(0, 0, width, height)
   ctx.lineWidth = step * .6
   ctx.lineCap = 'round'
@@ -193,6 +238,7 @@ function drawWave() {
 }
 
 function sync() {
+  if (!game.moves.length) return
   const time = track.currentTime
   selectMove(Math.min(game.moves.length - 1, Math.floor(time / beat + .0001)))
   $('elapsed').textContent = clock(time)
@@ -206,6 +252,16 @@ function prepareAudio(index = 0) {
   sample.pause()
   signal = render(game.moves, $('instrument').value, speed)
   duration = signal.length / sampleRate
+  if (!duration) {
+    track.pause()
+    if (track.src) URL.revokeObjectURL(track.src)
+    track.removeAttribute('src')
+    track.load()
+    $('download').removeAttribute('href')
+    board()
+    measureWave()
+    return
+  }
   beat = duration / game.moves.length
   replaceAudio(track, signal)
   track.currentTime = index * beat
@@ -218,18 +274,96 @@ function prepareAudio(index = 0) {
 }
 
 function loadGame(selected) {
+  track.pause()
   game = selected
   current = -1
-  $('title').textContent = game.title
-  $('title').title = game.title
-  $('details').textContent = game.details.join('   ·   ')
+  playFromStart = Boolean(game.chess)
+  $('notation').value = ''
+  $('toast').hidden = true
+  $('title').textContent = $('title').title = game.moves.length ? game.title : 'New game'
   players()
   makeScore()
   $('moves').scrollTop = 0
-  prepareAudio()
+  prepareAudio(game.chess ? game.moves.length - 1 : 0)
+}
+
+function startGame() {
+  let draft = library.find(item => item.chess && !item.moves.length)
+  if (!draft) {
+    draft = newDraft(++draftNumber)
+    library.unshift(draft)
+  }
+  loadGame(draft)
+}
+
+function addMove(input) {
+  if (!atLatestMove()) return
+  let move
+  try {
+    move = recordMove(game, input)
+  } catch {
+    showError(`Illegal move. ${game.status}.`)
+    $('notation').select()
+    return
+  }
+  loadGame(game)
+  preview(move)
+}
+
+function choosePromotion(from, to) {
+  $('promotion').replaceChildren()
+  for (const [promotion, name] of Object.entries({ q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' })) {
+    const choice = button(name, () => {
+      modal.close()
+      addMove({ from, to, promotion })
+    })
+    choice.insertAdjacentHTML('afterbegin', pieceSvg({ type: promotion, color: game.chess.turn() }))
+    $('promotion').append(choice)
+  }
+  openDialog('promotion', 'Promote pawn')
+}
+
+$('newGame').onclick = startGame
+$('example').onclick = () => loadGame(demos[0])
+$('entry').onsubmit = event => {
+  event.preventDefault()
+  addMove($('notation').value)
+}
+$('undo').onclick = () => {
+  undoMove(game)
+  loadGame(game)
+}
+$('resume').onclick = () => {
+  track.pause()
+  jump(game.moves.length - 1)
+  playFromStart = true
+  editorState()
+}
+$('exportOpen').onclick = () => {
+  const pgn = game.chess.pgn()
+  $('output').value = pgn
+  $('copy').textContent = 'Copy PGN'
+  $('save').href = URL.createObjectURL(new Blob([pgn], { type: 'application/x-chess-pgn' }))
+  $('save').download = game.title + '.pgn'
+  openDialog('export', 'Export PGN')
+}
+modal.addEventListener('close', () => {
+  if ($('save').href) URL.revokeObjectURL($('save').href)
+  $('save').removeAttribute('href')
+})
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('output').value)
+    $('copy').textContent = 'Copied!'
+  } catch {
+    $('output').select()
+    $('copy').textContent = 'Copy selected text'
+  }
 }
 
 function jump(index) {
+  if (!game.moves.length) return
+  playFromStart = false
   index = Math.max(0, Math.min(game.moves.length - 1, index))
   track.currentTime = index * beat
   sync()
@@ -237,13 +371,16 @@ function jump(index) {
 }
 
 function toggle() {
+  if (!game.moves.length) return
   sample.pause()
   if (!track.paused) return track.pause()
-  if (track.ended || track.currentTime >= duration - .001) track.currentTime = 0
+  if (playFromStart || track.ended || track.currentTime >= duration - .001) track.currentTime = 0
+  playFromStart = false
   play(track)
 }
 
 function playingState() {
+  editorState()
   const label = track.paused ? 'Play' : 'Pause'
   $('play').replaceChildren(icon(track.paused ? Play : Pause))
   $('play').setAttribute('aria-label', label)
@@ -275,6 +412,7 @@ $('loop').onclick = () => {
   $('loop').setAttribute('aria-pressed', String(track.loop))
 }
 $('seek').oninput = () => {
+  playFromStart = false
   sample.pause()
   track.currentTime = Number($('seek').value)
   sync()
@@ -283,6 +421,7 @@ $('speed').onchange = $('instrument').onchange = () => {
   const playing = !track.paused
   $('rate').textContent = $('speed').selectedOptions[0].text
   $('instrumentName').textContent = $('instrument').selectedOptions[0].text
+  if (!game.moves.length) return
   prepareAudio(current)
   if (playing) play(track)
   else preview(game.moves[current])
@@ -306,7 +445,7 @@ $('mute').onclick = () => {
 
 function openDialog(id, title) {
   $('modalTitle').textContent = title
-  for (const section of ['map', 'library', 'keys', 'import']) $(section).hidden = section !== id
+  for (const section of ['map', 'library', 'keys', 'import', 'promotion', 'export']) $(section).hidden = section !== id
   modal.showModal()
 }
 $('close').onclick = () => modal.close()
@@ -323,9 +462,11 @@ $('libraryOpen').onclick = () => {
       modal.close()
     })
     const name = document.createElement('strong')
-    name.textContent = item.title
+    name.textContent = item.moves.length ? item.title : 'New game'
     const detail = document.createElement('span')
-    detail.textContent = item.white + ' vs ' + item.black
+    detail.textContent = item.chess
+      ? `Draft · ${item.turns.length} ${item.turns.length === 1 ? 'move' : 'moves'} · ${item.status}`
+      : (demos.includes(item) ? 'Example · ' : '') + item.white + ' vs ' + item.black
     row.append(name, detail)
     if (item === game) row.append(icon(Check))
     $('gameList').append(row)
@@ -450,5 +591,5 @@ modal.addEventListener('keydown', event => {
 })
 
 volume()
-loadGame(library[0])
+startGame()
 new ResizeObserver(measureWave).observe(canvas)

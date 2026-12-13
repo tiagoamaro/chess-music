@@ -43,14 +43,21 @@ function mix(buffer, signal, start, gain, length) {
   }
 }
 
-// Render once to PCM so seeking, background playback and the saved file agree.
+// Reuse the same 16 tones while the player adds moves and previews squares.
+let cachedInstrument
+const tones = new Map()
+
+// Render to PCM so seeking, background playback and the saved file agree.
 export function render(moves, instrument = 'piano', speed = 1) {
   const beat = 1.6 / speed
   const buffer = new Float32Array(Math.round(beat * sampleRate * moves.length))
-  const cache = new Map()
+  if (instrument !== cachedInstrument) {
+    cachedInstrument = instrument
+    tones.clear()
+  }
   function play(note, time, gain, duration) {
-    if (!cache.has(note)) cache.set(note, tone(note, instrument))
-    mix(buffer, cache.get(note), time, gain, duration)
+    if (!tones.has(note)) tones.set(note, tone(note, instrument))
+    mix(buffer, tones.get(note), time, gain, duration)
   }
   function square(name, time, gain, duration) {
     const [bass, treble] = notes(name)

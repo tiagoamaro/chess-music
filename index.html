@@ -24,7 +24,7 @@
         <span id="topName" class="name"></span>
         <button class="icon" id="flip" title="Flip board (F)" aria-label="Flip board"><i data-icon="ArrowDownUp"></i></button>
       </div>
-      <div id="board" aria-label="Select a square to hear it"></div>
+      <div id="board" aria-label="Chessboard"></div>
       <div class="player">
         <span id="bottomName" class="name"></span>
         <output id="chord" aria-live="off"></output>
@@ -33,11 +33,12 @@
     <div class="controls">
       <section class="deck" aria-label="Game player">
         <div class="row top">
-          <span class="eyebrow"><i data-icon="AudioLines"></i>Now playing</span>
+          <span class="eyebrow"><i data-icon="AudioLines"></i><span id="mode"></span></span>
+          <button id="newGame"><i data-icon="Plus"></i>New game</button>
           <button id="libraryOpen"><i data-icon="Library"></i>Library<i data-icon="ChevronDown"></i></button>
         </div>
         <h1 id="title"></h1>
-        <div id="details"></div>
+        <div id="details" role="status"></div>
         <div class="timeline">
           <div id="wave"><canvas aria-hidden="true"></canvas><input id="seek" aria-label="Seek through game" type="range" min="0" step="0.01" value="0"></div>
           <div class="row time"><span id="elapsed">0:00</span><span id="duration"></span></div>
@@ -52,6 +53,9 @@
               <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
             </select>
           </label>
+        </div>
+        <div id="exampleRow" hidden>
+          <button id="example"><i data-icon="Headphones"></i>Load example · The Immortal Game</button>
         </div>
         <div class="row settings">
           <div class="volume">
@@ -69,9 +73,17 @@
       <section class="score" aria-label="Game moves">
         <div class="row">
           <h2>Moves</h2>
-          <button id="replay" title="Replay current move (R)"><i data-icon="RotateCcw"></i>Replay move</button>
+          <button id="undo" title="Undo last move"><i data-icon="Undo2"></i>Undo</button>
+          <button id="replay" title="Replay current move (R)"><i data-icon="RotateCcw"></i>Replay</button>
+          <button id="exportOpen"><i data-icon="Download"></i>Export PGN</button>
         </div>
         <div id="moves"></div>
+        <p id="emptyHint">Drag a piece, tap two squares, or enter a move below.</p>
+        <form id="entry">
+          <input id="notation" aria-label="Enter a chess move" placeholder="Enter a move, e.g. e4 or g1f3" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <button class="primary">Add move</button>
+        </form>
+        <button id="resume">Return to latest move</button>
       </section>
     </div>
   </main>
@@ -94,6 +106,14 @@
       </div>
     </form>
     <div id="keys" hidden></div>
+    <div id="promotion" hidden></div>
+    <div id="export" hidden>
+      <textarea id="output" aria-label="Game PGN" readonly spellcheck="false"></textarea>
+      <div class="row">
+        <button id="copy" class="file">Copy PGN</button>
+        <a id="save" class="primary file" download>Download PGN</a>
+      </div>
+    </div>
     <div id="map" hidden>
       <p>Each move plays the starting square, then the destination. Each square pairs a low note for its file (a–h) with a high note for its rank (1–8).</p>
       <div id="pads"></div>

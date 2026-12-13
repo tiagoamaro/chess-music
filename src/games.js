@@ -51,14 +51,68 @@ export function parseGame(pgn) {
   const place = [known(tags.Site), year].filter(Boolean).join(', ')
   const title = known(tags.Event) || (white === 'White' && black === 'Black' ? 'Untitled game' : `${white} vs ${black}`)
   const result = known(tags.Result).replaceAll('-', '–')
+  const turns = groupMoves(moves)
+  const details = [place, result, `${turns.length} move${turns.length === 1 ? '' : 's'}`].filter(Boolean)
+  return { white, black, title, details, moves, turns }
+}
+
+function groupMoves(moves) {
   const turns = []
   moves.forEach((move, index) => {
     const number = Number(move.before.split(' ')[5])
     if (turns.at(-1)?.number !== number) turns.push({ number })
     turns.at(-1)[move.color] = index
   })
-  const details = [place, result, `${turns.length} move${turns.length === 1 ? '' : 's'}`].filter(Boolean)
-  return { white, black, title, details, moves, turns }
+  return turns
+}
+
+// A draft owns its full chess history. Scrubbing audio only changes the view.
+export function newDraft(number) {
+  const chess = new Chess()
+  const title = `My game ${number}`
+  chess.setHeader('Event', title)
+  chess.setHeader('White', 'White')
+  chess.setHeader('Black', 'Black')
+  return { title, white: 'White', black: 'Black', chess, moves: [], turns: [], status: 'White to move', finished: false }
+}
+
+function updateDraft(draft) {
+  const { chess, moves } = draft
+  draft.turns = groupMoves(moves)
+  const white = chess.turn() === 'w'
+  let result = '*'
+  if (chess.isCheckmate()) {
+    result = white ? '0-1' : '1-0'
+    draft.status = `Checkmate · ${white ? 'Black' : 'White'} wins`
+  } else if (chess.isDraw()) {
+    result = '1/2-1/2'
+    draft.status = chess.isStalemate() ? 'Stalemate · Draw' : 'Draw'
+  } else {
+    draft.status = (white ? 'White' : 'Black') + ' to move' + (chess.inCheck() ? ' · Check' : '')
+  }
+  draft.finished = result !== '*'
+  chess.setHeader('Result', result)
+}
+
+export function recordMove(draft, input) {
+  if (draft.finished) throw new Error('The game has ended.')
+  if (typeof input === 'string') {
+    input = input.trim().replaceAll('0', 'O')
+    const coords = /^([a-h][1-8])-?([a-h][1-8])([qrbn])?$/i.exec(input.toLowerCase())
+    if (coords) input = { from: coords[1], to: coords[2], promotion: coords[3] }
+    // chess.js also accepts a null move, which skips the player's turn.
+    else if (!/^[KQRBNOa-h]/.test(input)) throw new Error('Invalid move')
+  }
+  const move = draft.chess.move(input, { strict: true })
+  draft.moves.push(move)
+  updateDraft(draft)
+  return move
+}
+
+export function undoMove(draft) {
+  if (!draft.chess.undo()) return
+  draft.moves.pop()
+  updateDraft(draft)
 }
 
 export function parseCollection(text) {

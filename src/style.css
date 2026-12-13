@@ -87,17 +87,27 @@ main {
   font: 500 clamp(9px, 2.1cqw, 13px) var(--mono);
   user-select: none;
 }
-.light { background: #f1e2ca; color: #947961 }
-.dark { background: #b7987d; color: #fff2de }
+#board .light { background-color: #f1e2ca; color: #947961 }
+#board .dark { background-color: #b7987d; color: #fff2de }
 #board .from { background: #ffb57d }
 #board .to { background: #ff8046 }
-.from, .to { color: #6b371f }
+#board .from, #board .to { color: #6b371f }
 #board button::after, #board button::before { position: absolute; line-height: 1 }
 #board button::before { content: attr(data-rank); top: 6%; left: 6% }
 #board button::after { content: attr(data-file); bottom: 6%; right: 7% }
 #board button:hover { box-shadow: inset 0 0 0 3px #ff6b26 }
 #board button:focus-visible { outline-offset: -4px; outline-color: #3b2d27 }
 #board button:active { transform: none; box-shadow: inset 0 0 0 4px #fff6de }
+#board .movable { cursor: grab; touch-action: none; -webkit-touch-callout: none }
+#board .selected { background: #ffa165 }
+#board .target { background-image: radial-gradient(circle, #49311cb3 18%, transparent 20%) }
+#board .target:not([data-piece=""]) { background-image: none; box-shadow: inset 0 0 0 5px #e26125 }
+#board .lifted .piece { opacity: .28 }
+#board .over { box-shadow: inset 0 0 0 4px #ff6b26 }
+.dragPiece { position: fixed; transform: translate(-50%, -50%); filter: drop-shadow(0 5px 4px #0004); z-index: 2 }
+#promotion { display: flex; justify-content: space-around }
+#promotion button { flex-direction: column; padding: 6px }
+#promotion svg { width: clamp(45px, 12vw, 68px) }
 .controls { display: flex; min-width: 0; flex-direction: column; gap: 22px }
 .deck, .score { border-radius: 22px; padding: 24px 30px; overflow: hidden }
 .deck {
@@ -107,6 +117,13 @@ main {
 }
 .eyebrow { color: #ff8957; text-transform: uppercase; font: 500 12px var(--mono); gap: 9px; letter-spacing: 1.35px }
 .eyebrow svg { width: 21px; stroke-width: 2.5 }
+.eyebrow { margin-right: auto }
+#newGame { margin-right: 12px; padding: 7px; font-size: 13px; gap: 5px }
+#newGame svg { width: 16px }
+#exampleRow { height: 99px; display: grid; place-items: center; margin-bottom: 22px }
+#example { border: 1px solid #ff895785; background: #ff733a0c; color: #ffab7e; padding: 12px 18px; border-radius: 12px }
+#example:hover { background: #ff733a22 }
+#seek:disabled { cursor: default }
 .deck button:hover, .deck .icon:hover, .select:hover { background: #ffffff12 }
 #libraryOpen, .sound { background: #ffffff0d; border: 1px solid #ffffff1c; height: 35px; font-weight: 500; font-size: 13px; gap: 8px; padding-inline: 12px }
 #libraryOpen:hover, .sound:hover { background: #ffffff1c }
@@ -156,8 +173,17 @@ select { color: black }
 }
 .score .row { padding: 0 0 13px 3px; border-bottom: 1px solid var(--stroke) }
 h2 { font-size: 20px; letter-spacing: -.7px; font-weight: 700 }
-#replay { color: var(--muted); font-size: 13px; gap: 7px; padding: 7px }
-#replay svg { width: 16px; height: 16px }
+.score h2 { margin-right: auto }
+.score .row button { color: var(--muted); font-size: 13px; gap: 6px; padding: 7px }
+.score .row svg { width: 16px; height: 16px }
+.score .row #exportOpen { color: var(--ink); margin-left: 6px }
+button:disabled { opacity: .45; pointer-events: none }
+#emptyHint { margin: auto 3px; color: var(--muted); font-size: 14px; line-height: 1.45 }
+#entry { display: flex; gap: 8px; margin-top: 12px }
+#notation { width: 0; flex: 1; padding: 8px 12px; border: 1px solid #dbd9d2; border-radius: 9px; font-size: 14px }
+#entry .primary, #resume { height: 38px; font-size: 13px; padding-inline: 14px; border-radius: 9px }
+#resume { background: #f3efe9; margin-top: 12px }
+#save { text-decoration: none }
 #moves {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -199,7 +225,8 @@ kbd { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--stroke); bac
 #library span { font-weight: 450; color: var(--muted) }
 #library svg { position: absolute; right: 12px; color: #d24d11 }
 #library button:has(svg) { background: #ffebdc }
-#pgn { margin: 18px 0; border: 1px solid #cdc8c0; border-radius: 10px; width: 100%; padding: 14px; resize: vertical; font: 500 14px/1.6 var(--mono); height: 180px }
+#pgn, #output { margin: 18px 0; border: 1px solid #cdc8c0; border-radius: 10px; width: 100%; padding: 14px; resize: vertical; font: 500 14px/1.6 var(--mono); height: 180px }
+#output { margin-top: 0; height: 240px }
 #problem:not(:empty) { margin-bottom: 16px; color: #ab2b08 }
 #pads { margin: 18px 0; gap: 3px; max-width: min(100%, 50vh); margin-inline: auto }
 #pads button { font: 500 14px var(--mono); background: #eadfce }
@@ -210,6 +237,7 @@ kbd { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--stroke); bac
 #answer { margin-right: auto }
 #toast { position: fixed; bottom: 10%; left: 50%; transform: translateX(-50%); padding: 15px; color: white; background: var(--ink); border-radius: 10px }
 @media (max-width: 1130px) {
+  #exampleRow { height: 94px; margin-bottom: 16px }
   .wrap { width: 93% }
   main { gap: 3vw }
   .controls { gap: 16px }
@@ -228,7 +256,8 @@ kbd { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--stroke); bac
   .name { font-size: 16px }
   .settings { gap: 9px }
   #play { width: 55px; height: 55px }
-  .score { min-height: 149px }
+  .score { min-height: 172px }
+  #exampleRow { height: 85px }
   .score .row { padding-bottom: 6px }
   #moves { margin-top: 7px }
 }
@@ -253,6 +282,14 @@ kbd { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--stroke); bac
   #volume { width: 21vw }
 }
 @media (max-width: 540px) {
+  #exampleRow { height: 75px; margin-bottom: 12px }
+  #example { padding: 11px; font-size: 13px; gap: 6px }
+  #newGame { font-size: 12px; margin-right: 5px; gap: 3px }
+  .score .row button { font-size: 12px; padding: 6px; gap: 4px }
+  .score .row #exportOpen { margin-left: 0 }
+  #notation { font-size: 16px; padding-inline: 8px }
+  #notation::placeholder { font-size: 13px }
+  #entry .primary { padding-inline: 10px }
   .nav { height: 64px }
   .brand { font-size: 20px; letter-spacing: -1.1px }
   .brand img { width: 34px }
@@ -280,6 +317,7 @@ kbd { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--stroke); bac
   dialog { padding: 18px }
 }
 @media (max-width: 374px) {
+  .score .row svg, #newGame svg, .eyebrow svg { display: none }
   nav button svg { display: none }
   .sound > svg:first-child { display: none }
   #volume { width: 16vw }
