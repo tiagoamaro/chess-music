@@ -316,7 +316,7 @@ modal.onclick = e => {
   if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) modal.close()
 }
 $('libraryOpen').onclick = () => {
-  $('library').replaceChildren()
+  $('gameList').replaceChildren()
   library.forEach(item => {
     const row = button('', () => {
       if (game !== item) loadGame(item)
@@ -328,7 +328,7 @@ $('libraryOpen').onclick = () => {
     detail.textContent = item.white + ' vs ' + item.black
     row.append(name, detail)
     if (item === game) row.append(icon(Check))
-    $('library').append(row)
+    $('gameList').append(row)
   })
   openDialog('library', 'Game library')
 }

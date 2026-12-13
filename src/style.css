@@ -41,7 +41,7 @@ header { border-bottom: 1px solid var(--stroke) }
 .nav { height: 84px }
 .brand, nav, .name, .eyebrow, #chord, .volume, .transport { display: flex; align-items: center }
 .brand { font-size: 26px; letter-spacing: -1.5px; font-weight: 800; gap: 9px }
-.brand img { width: 39px }
+.brand img { height: auto }
 nav { gap: 10px }
 nav button, .file { padding: 12px 14px }
 nav button svg { width: 18px }
@@ -193,6 +193,7 @@ dialog > .row { margin-bottom: 18px }
 dialog p, #answer { color: var(--muted); font-size: 15px; line-height: 1.5 }
 #keys .row { padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 15px }
 kbd { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--stroke); background: white; font: 500 13px var(--mono) }
+#library img { display: block; width: 100%; height: auto; border-radius: 10px; margin-bottom: 14px }
 #library button { width: 100%; flex-direction: column; align-items: start; text-align: left; gap: 4px; position: relative; padding: 14px 40px 14px 14px; white-space: normal; overflow-wrap: anywhere }
 #library strong { font-size: 16px }
 #library span { font-weight: 450; color: var(--muted) }
@@ -235,7 +236,7 @@ kbd { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--stroke); bac
   .wrap { max-width: 600px }
   .nav { height: 70px }
   .brand { font-size: 22px; gap: 5px }
-  .brand img { width: 32px }
+  .brand img { width: 40px }
   nav { gap: 0 }
   nav button { padding: 9px }
   nav .primary { height: 39px; margin-left: 5px; padding-inline: 13px }
@@ -254,7 +255,7 @@ kbd { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--stroke); bac
 @media (max-width: 540px) {
   .nav { height: 64px }
   .brand { font-size: 20px; letter-spacing: -1.1px }
-  .brand img { width: 29px }
+  .brand img { width: 34px }
   nav button { font-size: 12px; gap: 5px; padding: 6px }
   nav button svg { width: 15px }
   nav .primary { padding: 0 10px; height: 36px; margin-left: 4px }

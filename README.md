@@ -1,4 +1,4 @@
-# Chessonic
+# ![Chessonic](public/chessonic-banner.png)
 
 Listen to a chess game as a sequence of musical gestures. The player runs in your browser, parses PGN with chess.js, and synthesizes audio locally.
 
