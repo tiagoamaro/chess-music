@@ -9,7 +9,7 @@ import {
 } from 'lucide'
 import { examples, newDraft, parseCollection, parseGame, recordMove, undoMove } from './games.js'
 import { boardInput } from './board-input.js'
-import { render, wav, notes, sampleRate } from './audio.js'
+import { render, wav, note, sampleRate } from './audio.js'
 import { pieceSvg } from './pieces.js'
 
 const $ = id => document.getElementById(id)
@@ -74,10 +74,14 @@ function showMove() {
   $('chord').replaceChildren(icon(AudioLines), from, icon(ArrowRight), to)
 }
 
+function describe(square) {
+  return square + ' · ' + note(square)
+}
+
 function hearSquare(square) {
   preview({ to: square })
   clearTimeout(previewTimer)
-  $('chord').replaceChildren(icon(AudioLines), square + ' · ' + notes(square).join(' + '))
+  $('chord').replaceChildren(icon(AudioLines), describe(square))
   previewTimer = setTimeout(showMove, 2000)
 }
 
@@ -96,7 +100,7 @@ function board() {
     if (square === move?.from) tile.classList.add('from')
     if (square === move?.to) tile.classList.add('to')
     tile.setAttribute('aria-label', square + label)
-    tile.title = square + ' · ' + notes(square).join(' + ')
+    tile.title = describe(square)
     tile.dataset.rank = i % 8 === 0 ? square[1] : ''
     tile.dataset.file = i >= 56 ? square[0] : ''
     const key = piece ? piece.color + piece.type : ''
@@ -538,7 +542,7 @@ function padMessage(message) {
   $('pads').querySelector('.chosen')?.classList.remove('chosen')
 }
 function reveal(square, correct) {
-  padMessage((correct ? 'Correct! ' : '') + square + ' · ' + notes(square).join(' + '))
+  padMessage((correct ? 'Correct! ' : '') + describe(square))
   challenge = null
   $('listenAgain').hidden = true
   $('quiz').textContent = 'Practice'

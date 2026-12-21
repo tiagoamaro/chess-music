@@ -1,6 +1,7 @@
-// The two registers never overlap. Both follow a C major pentatonic scale.
-export const files = ['C3', 'D3', 'E3', 'G3', 'A3', 'C4', 'D4', 'E4']
-export const ranks = ['G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6']
+const pitches = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+// MIDI number of a1, a C3. Starting at C2 sounds too deep.
+const lowestMidi = 48
+const filesPerRank = 8
 export const sampleRate = 22050
 const instruments = {
   // Frequency ratio, amplitude, decay rate. Upper partials fade first.
@@ -9,12 +10,17 @@ const instruments = {
   synth: [[1, 1, 2.2], [1.005, .29, 3], [2, .18, 3], [3, .09, 4]],
 }
 
-export function notes(square) {
-  return [files[square.charCodeAt(0) - 97], ranks[Number(square[1]) - 1]]
+// One semitone per square is the narrowest range that gives all 64 a different note.
+export function note(square) {
+  const file = square.charCodeAt(0) - 97
+  const rank = Number(square[1]) - 1
+  const midi = lowestMidi + rank * filesPerRank + file
+  return pitches[midi % pitches.length] + (Math.floor(midi / pitches.length) - 1)
 }
 
 function tone(note, instrument) {
-  const midi = 12 * (Number(note[1]) + 1) + 'C D EF G A B'.indexOf(note[0])
+  const octave = Number(note.at(-1))
+  const midi = pitches.length * (octave + 1) + pitches.indexOf(note.slice(0, -1))
   const hz = 440 * 2 ** ((midi - 69) / 12)
   const attack = instrument === 'synth' ? .032 : .005
   const signal = new Float32Array(sampleRate * 2)
@@ -43,7 +49,7 @@ function mix(buffer, signal, start, gain, length) {
   }
 }
 
-// Reuse the same 16 tones while the player adds moves and previews squares.
+// Reuse rendered tones while the player adds moves and previews squares.
 let cachedInstrument
 const tones = new Map()
 
@@ -55,20 +61,15 @@ export function render(moves, instrument = 'piano', speed = 1) {
     cachedInstrument = instrument
     tones.clear()
   }
-  function play(note, time, gain, duration) {
-    if (!tones.has(note)) tones.set(note, tone(note, instrument))
-    mix(buffer, tones.get(note), time, gain, duration)
-  }
-  function square(name, time, gain, duration) {
-    const [bass, treble] = notes(name)
-    play(bass, time, gain, duration)
-    play(treble, time + .055, gain * .86, duration - .055)
+  function play(pitch, time, gain, duration) {
+    if (!tones.has(pitch)) tones.set(pitch, tone(pitch, instrument))
+    mix(buffer, tones.get(pitch), time, gain, duration)
   }
   moves.forEach(({ from, to, promotion }, i) => {
     const start = i * beat
-    if (from) square(from, start, .79, beat * .41)
+    if (from) play(note(from), start, .79, beat * .41)
     const arrival = from ? .34 : 0
-    square(to, start + beat * arrival, 1, beat * (1 - arrival))
+    play(note(to), start + beat * arrival, 1, beat * (1 - arrival))
     // A high chime disambiguates moves with identical coordinates.
     if (promotion) play({ n: 'C5', b: 'E5', r: 'G5', q: 'C6' }[promotion], start + beat * .73, .96, beat * .27)
   })

@@ -3,12 +3,17 @@ import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
 import { SQUARES } from 'chess.js'
 import { examples, parseGame, parseCollection } from '../src/games.js'
-import { notes, render, sampleRate, wav } from '../src/audio.js'
+import { note, render, sampleRate, wav } from '../src/audio.js'
+
+test('squares climb one semitone at a time from a1 to h8', () => {
+  const rank = number => [...'abcdefgh'].map(file => note(file + number)).join(' ')
+  assert.equal(rank(1), 'C3 C#3 D3 D#3 E3 F3 F#3 G3')
+  assert.equal(rank(2), 'G#3 A3 A#3 B3 C4 C#4 D4 D#4')
+  assert.equal(rank(8), 'G#7 A7 A#7 B7 C8 C#8 D8 D#8')
+})
 
 test('all 64 squares have reproducible, distinct audio within each instrument', () => {
-  assert.equal(new Set(SQUARES.map(square => notes(square).join(' '))).size, 64)
-  assert.deepEqual(notes('e2'), ['A3', 'A4'])
-  assert.deepEqual(notes('e4'), ['A3', 'D5'])
+  assert.equal(new Set(SQUARES.map(note)).size, 64)
   for (const instrument of ['piano', 'marimba', 'synth']) {
     const sounds = render(SQUARES.map(to => ({ to })), instrument, 2)
     const length = sounds.length / 64

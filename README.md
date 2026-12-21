@@ -33,19 +33,24 @@ Choose **Load example** for The Immortal Game, browse **Library**, or use **Impo
 
 Imports stay in memory until you reload or close the page. For collections, start each game with PGN headers. The player follows the main line, skips comments and alternate variations, and supports standard chess positions supplied via FEN.
 
-## Learn the 64 sounds
+## Learn the 64 notes
 
-Every square has a two-note signature. The lower note identifies the file. The higher note joins 55 milliseconds later and identifies the rank.
+Every square plays its own note. Notes climb one semitone per square from a to h, and each rank continues where the rank below ends.
 
-| File | a | b | c | d | e | f | g | h |
+| Rank | a | b | c | d | e | f | g | h |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low note | C3 | D3 | E3 | G3 | A3 | C4 | D4 | E4 |
-| **Rank** | **1** | **2** | **3** | **4** | **5** | **6** | **7** | **8** |
-| High note | G4 | A4 | C5 | D5 | E5 | G5 | A5 | C6 |
+| **8** | G#7 | A7 | A#7 | B7 | C8 | C#8 | D8 | D#8 |
+| **7** | C7 | C#7 | D7 | D#7 | E7 | F7 | F#7 | G7 |
+| **6** | E6 | F6 | F#6 | G6 | G#6 | A6 | A#6 | B6 |
+| **5** | G#5 | A5 | A#5 | B5 | C6 | C#6 | D6 | D#6 |
+| **4** | C5 | C#5 | D5 | D#5 | E5 | F5 | F#5 | G5 |
+| **3** | E4 | F4 | F#4 | G4 | G#4 | A4 | A#4 | B4 |
+| **2** | G#3 | A3 | A#3 | B3 | C4 | C#4 | D4 | D#4 |
+| **1** | C3 | C#3 | D3 | D#3 | E3 | F3 | F#3 | G3 |
 
-Each move plays the source briefly and then lets the destination ring. Try **e2 → e4**. The low A3 stays the same while the upper note changes from A4 to D5. Compare that with **e2 → f2**, where only the bass changes.
+Each move plays the source briefly and then lets the destination ring. Try **e2 → e4**, which plays C4 and then E5.
 
-Castling plays the king's move. Captures, checks and piece types use the same square sounds. Promotions add a final chime for knight (C5), bishop (E5), rook (G5) or queen (C6).
+Castling plays the king's move. Captures, checks and piece types use the same square notes. Promotions add a final chime for knight (C5), bishop (E5), rook (G5) or queen (C6).
 
 Select any square on the main board to pause and hear it. In **Sound map**, click or type coordinates to compare squares. Press **P** for a mystery square, **R** to hear it again, then type your guess or press **P** to reveal it.
 
