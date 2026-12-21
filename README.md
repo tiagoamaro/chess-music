@@ -1,8 +1,8 @@
-# ![Chessonic](public/chessonic-banner.png)
+# ![Chess Music](public/chess-music-banner.png)
 
 Listen to a chess game as a sequence of musical gestures. The player runs in your browser, parses PGN with chess.js, and synthesizes audio locally.
 
-**[Open Chessonic on GitHub Pages](https://tiagoamaro.github.io/chess-music/)**
+**[Open Chess Music on GitHub Pages](https://tiagoamaro.github.io/chess-music/)**
 
 ## Run locally
 
