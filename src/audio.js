@@ -11,11 +11,18 @@ const instruments = {
 }
 
 // One semitone per square is the narrowest range that gives all 64 a different note.
-export function note(square) {
+export function midi(square) {
   const file = square.charCodeAt(0) - 97
   const rank = Number(square[1]) - 1
-  const midi = lowestMidi + rank * filesPerRank + file
+  return lowestMidi + rank * filesPerRank + file
+}
+
+export function noteName(midi) {
   return pitches[midi % pitches.length] + (Math.floor(midi / pitches.length) - 1)
+}
+
+export function note(square) {
+  return noteName(midi(square))
 }
 
 function tone(note, instrument) {
