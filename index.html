@@ -78,9 +78,10 @@
           <button id="exportOpen"><i data-icon="Download"></i>Export PGN</button>
         </div>
         <div id="moves"></div>
-        <p id="emptyHint">Drag a piece, tap two squares, or enter a move below.</p>
+        <p id="emptyHint">Drag a piece, tap two squares, or type or sing a move below.</p>
         <form id="entry">
           <input id="notation" aria-label="Enter a chess move" placeholder="Enter a move, e.g. e4 or g1f3" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <button type="button" id="humOpen" class="icon" title="Sing a move (H)" aria-label="Sing a move"><i data-icon="Mic"></i></button>
           <button class="primary">Add move</button>
         </form>
         <button id="resume">Return to latest move</button>
@@ -107,6 +108,13 @@
     </form>
     <div id="keys" hidden></div>
     <div id="promotion" hidden></div>
+    <div id="hum" hidden>
+      <p>Hum, sing or play an instrument to make a move. Give two notes, one at a time: the square to move from, then the square to move to. Any octave works. Sound stays on your device.</p>
+      <output id="heard" aria-live="off"></output>
+      <p id="humStatus" role="status"></p>
+      <div id="humMoves"></div>
+      <button id="humAgain" class="primary" hidden><i data-icon="Mic"></i>Try again</button>
+    </div>
     <div id="export" hidden>
       <textarea id="output" aria-label="Game PGN" readonly spellcheck="false"></textarea>
       <div class="row">

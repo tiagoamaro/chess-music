@@ -183,6 +183,16 @@ button:disabled { opacity: .45; pointer-events: none }
 #notation { width: 0; flex: 1; padding: 8px 12px; border: 1px solid #dbd9d2; border-radius: 9px; font-size: 14px }
 #entry .primary, #resume { height: 38px; font-size: 13px; padding-inline: 14px; border-radius: 9px }
 #resume { background: #f3efe9; margin-top: 12px }
+#humOpen { width: 38px; height: 38px; flex-shrink: 0; border: 1px solid #dbd9d2; border-radius: 9px }
+#humOpen svg { width: 18px }
+#heard { display: block; margin: 22px 0 8px; text-align: center; font: 500 32px var(--mono) }
+#humStatus { text-align: center; min-height: 1.5em }
+#humMoves { display: grid; gap: 8px; margin: 16px 0 }
+#humMoves button { justify-content: space-between; padding: 12px 14px; background: #ffebdc }
+#humMoves button:hover { background: #ffdfc9 }
+#humMoves strong { font-size: 16px }
+#humMoves span { font: 500 13px var(--mono); color: var(--muted) }
+#humAgain { width: 100% }
 #save { text-decoration: none }
 #moves {
   display: grid;

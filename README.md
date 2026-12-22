@@ -19,6 +19,8 @@ Open the local URL printed by Vite. The board starts in the standard position wi
 
 Play both sides, starting with White. Drag a piece to a legal destination or tap its starting square and then its destination. You can also type one move at a time below **Moves** and press Enter. Both standard notation (`Nf3`, `O-O`, `exd5`) and coordinates (`g1f3`, `e7e8q`) work.
 
+To sing a move, press the microphone button or **H** and allow microphone access. You can hum, sing or play an instrument. Give the note of the starting square, pause, then give the note of the destination, one note at a time. Any octave works, because most voices cannot reach all 64 notes. Squares in different octaves can share a note name, so the player lists the closest legal moves for you to choose from. Your browser analyzes the sound locally and turns the microphone off after the second note.
+
 Each move plays its sound immediately. **Undo** takes back the last move. **Play** starts the whole game after an edit. If you pause at an earlier position, choose **Return to latest move** to keep adding moves.
 
 Use **Export PGN** to copy the score or download a PGN file. **New game** starts a fresh board and keeps your previous games in **Library** for this session. Export anything you want to keep before reloading or closing the page.
@@ -64,6 +66,7 @@ Select any square on the main board to pause and hear it. In **Sound map**, clic
 | Home | Return to the first move |
 | L | Toggle game repeat |
 | M | Mute or unmute |
+| H | Sing a move |
 | S / Escape | Open or close the sound map |
 | F | Flip the board |
 

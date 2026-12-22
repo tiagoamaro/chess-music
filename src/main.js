@@ -5,17 +5,18 @@ import { Chess, SQUARES } from 'chess.js'
 import {
   createElement, Grid2X2, Keyboard, Upload, ArrowDownUp, AudioLines, Library, ChevronDown,
   Repeat2, SkipBack, Play, Pause, SkipForward, Volume2, VolumeX, Piano, Download, RotateCcw,
-  X, FileUp, ArrowRight, Check, Headphones, Plus, Undo2,
+  X, FileUp, ArrowRight, Check, Headphones, Plus, Undo2, Mic,
 } from 'lucide'
 import { examples, newDraft, parseCollection, parseGame, recordMove, undoMove } from './games.js'
 import { boardInput } from './board-input.js'
-import { render, wav, note, sampleRate } from './audio.js'
+import { render, wav, note, noteName, sampleRate } from './audio.js'
+import { closestMoves, listen, noteTracker } from './hum.js'
 import { pieceSvg } from './pieces.js'
 
 const $ = id => document.getElementById(id)
 const icon = node => createElement(node, { 'aria-hidden': 'true', width: 20, height: 20 })
 const icons = { Grid2X2, Keyboard, Upload, ArrowDownUp, AudioLines, Library, ChevronDown,
-  Repeat2, SkipBack, Play, SkipForward, Volume2, Piano, Download, RotateCcw, X, FileUp, Headphones, Plus, Undo2 }
+  Repeat2, SkipBack, Play, SkipForward, Volume2, Piano, Download, RotateCcw, X, FileUp, Headphones, Plus, Undo2, Mic }
 for (const el of document.querySelectorAll('[data-icon]')) el.replaceWith(icon(icons[el.dataset.icon]))
 
 const demos = examples.map(parseGame)
@@ -327,6 +328,84 @@ function choosePromotion(from, to) {
   openDialog('promotion', 'Promote pawn')
 }
 
+// Each attempt gets its own object, so closing the dialog also cancels a
+// microphone request that the browser has not answered yet.
+let humming = null
+
+function stopHumming() {
+  humming?.stop?.()
+  humming = null
+}
+
+function showHeard(notes, live) {
+  const names = notes.map(value => noteName(Math.round(value)))
+  if (live !== null && names.length < 2) names[names.length] = noteName(Math.round(live))
+  $('heard').textContent = [names[0] || '–', names[1] || '–'].join(' → ')
+}
+
+function offerMoves(notes) {
+  const moves = closestMoves(game.chess, notes)
+  const close = moves.filter(move => move.close)
+  $('humStatus').textContent = close.length ? 'Choose your move.' : 'No legal move matches. These are the nearest.'
+  for (const { from, to, san, promotion } of close.length ? close : moves) {
+    const choice = button('', () => {
+      modal.close()
+      if (promotion) choosePromotion(from, to)
+      else addMove({ from, to })
+    })
+    const name = document.createElement('strong')
+    name.textContent = san
+    const detail = document.createElement('span')
+    detail.textContent = `${from} → ${to} · ${note(from)} → ${note(to)}`
+    choice.append(name, detail)
+    $('humMoves').append(choice)
+  }
+  $('humAgain').hidden = false
+}
+
+async function hum() {
+  stopHumming()
+  track.pause()
+  sample.pause()
+  const attempt = humming = {}
+  const tracker = noteTracker()
+  $('humMoves').replaceChildren()
+  $('humAgain').hidden = true
+  $('humStatus').textContent = 'Waiting for the microphone…'
+  showHeard([], null)
+  try {
+    const stop = await listen((live, time) => {
+      if (humming !== attempt) return
+      tracker.feed(live, time)
+      const { notes } = tracker
+      showHeard(notes, live)
+      if (!tracker.done) {
+        $('humStatus').textContent = notes.length ? 'Now the square to move to.' : 'Start with the square to move from.'
+        return
+      }
+      stopHumming()
+      offerMoves(notes)
+    })
+    if (humming === attempt) attempt.stop = stop
+    else stop()
+  } catch (error) {
+    if (humming !== attempt) return
+    humming = null
+    $('humStatus').textContent = {
+      NotAllowedError: 'Microphone access is blocked. Allow it in your browser, then try again.',
+      NotFoundError: 'No microphone found.',
+    }[error.name] || 'Could not open the microphone.'
+    $('humAgain').hidden = false
+  }
+}
+
+$('humOpen').onclick = () => {
+  openDialog('hum', 'Sing a move')
+  hum()
+}
+$('humAgain').onclick = hum
+modal.addEventListener('close', stopHumming)
+
 $('newGame').onclick = startGame
 $('example').onclick = () => loadGame(demos[0])
 $('entry').onsubmit = event => {
@@ -449,7 +528,7 @@ $('mute').onclick = () => {
 
 function openDialog(id, title) {
   $('modalTitle').textContent = title
-  for (const section of ['map', 'library', 'keys', 'import', 'promotion', 'export']) $(section).hidden = section !== id
+  for (const section of ['map', 'library', 'keys', 'import', 'promotion', 'export', 'hum']) $(section).hidden = section !== id
   modal.showModal()
 }
 $('close').onclick = () => modal.close()
@@ -515,6 +594,7 @@ const shortcuts = [
   ['Repeat game', 'L', $('loop').onclick],
   ['Mute or unmute', 'M', $('mute').onclick],
   ['Flip board', 'F', $('flip').onclick],
+  ['Sing a move', 'H', () => $('entry').hidden || $('humOpen').click()],
   ['Open sound map', 'S', () => $('mapOpen').click()],
 ]
 for (const [text, key] of shortcuts) {
